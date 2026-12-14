@@ -1,0 +1,29 @@
+name: Refresh 24x7 Radar Bundle (Cloud Sync)
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh YouTube & Cross-Platform Feeds
+        run: python3 scripts/cloud_refresh.py
+      - name: Commit updated radar_bundle.json if changed
+        run: |
+          git config user.name "opc-radar-bot"
+          git config user.email "bot@users.noreply.github.com"
+          if ! git diff --quiet data/radar_bundle.json; then
+            git add data/radar_bundle.json
+            git commit -m "chore: automated 6h radar data refresh"
+            git push
+          fi

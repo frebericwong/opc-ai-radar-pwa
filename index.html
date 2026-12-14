@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BDM 24/7 AI 商機雷達 v3.1 — 手機桌面 PWA</title>
+  <meta name="description" content="24/7 AI Venture Radar Intelligence Mobile PWA: 4 Micro-Analyses (JTBD Pain & Reviews, Innovator's Dilemma, HK Local Constraints, Unfair Advantage), Opportunity Scorecard PK Matrix, and Munger Inversion -50% Stress Feasibility Study.">
+
+  <!-- Progressive Web App (Android / Chrome) -->
+  <meta name="theme-color" content="#1c2b3a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+
+  <!-- iOS Safari Home-Screen Standalone Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AI 商機雷達">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="./icons/apple-touch-icon.png" alt="AI 商機雷達圖示" class="brand-icon">
+        <div>
+          <div class="brand-title">BDM AI 商機雷達 <span class="mono muted-tag">v3.1</span></div>
+          <div class="brand-sub" id="sync-status-sub">49 源實時 &middot; 6 維度微觀＋可行性報告</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="main-nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-view="explorer">📡 商機庫與 6 維度</button>
+        <button type="button" class="nav-tab" data-view="scorecard">⚖️ 篩選矩陣 (<span id="shortlist-count-badge">5</span>)</button>
+        <button type="button" class="nav-tab" data-view="stress">💀 -50% 壓力測試</button>
+        <button type="button" class="nav-tab" data-view="sources">🔌 49 源與財務</button>
+        <button type="button" class="nav-tab nav-tab-install" data-view="install">📲 放上桌面</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="trigger-scan-btn" class="btn btn-primary btn-sm">立即掃描</button>
+        <button type="button" id="header-install-btn" class="btn btn-go btn-sm">📲 加至手機桌面</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpi-bar">
+    <div class="container kpi-grid" id="overview-kpi-grid">
+      <div class="kpi-cell"><span class="k">實時在線數據源</span><span class="v mono" id="kpi-sources">-- / 49</span></div>
+      <div class="kpi-cell"><span class="k">已分析商機項目</span><span class="v mono" id="kpi-total">--</span></div>
+      <div class="kpi-cell"><span class="k">GO / 有條件 / NO-GO</span><span class="v mono" id="kpi-verdicts">--</span></div>
+      <div class="kpi-cell"><span class="k">孵化池 / 安全備用金</span><span class="v mono accent-ok" id="kpi-finance">HK$45K / 鎖定 HK$150K</span></div>
+    </div>
+  </section>
+
+  <main class="container main-shell">
+    <div id="global-toast" class="toast hidden"></div>
+
+    <!-- VIEW 1: EXPLORER + 6-PART DEEP REPORT INSPECTOR -->
+    <section id="view-explorer" class="workspace-grid">
+      <aside class="list-pane">
+        <div class="filter-box">
+          <input type="text" id="search-input" placeholder="搜尋標題、痛點、收入 ($45K/MRR)…">
+          <div class="filter-row">
+            <select id="filter-verdict" aria-label="Filter by investment verdict">
+              <option value="ALL">全部裁決</option>
+              <option value="GO">🟢 GO 推薦</option>
+              <option value="CONDITIONAL_GO">🟡 有條件推進</option>
+              <option value="NO_GO">🔴 NO-GO 淘汰</option>
+            </select>
+            <select id="filter-grade" aria-label="Filter by radar grade">
+              <option value="ALL">全部評級</option>
+              <option value="S">🌟 S 級</option>
+              <option value="A">🔥 A 級</option>
+              <option value="B">👀 B 級</option>
+              <option value="CROSS">🌐 非 YouTube</option>
+            </select>
+            <select id="filter-sort" aria-label="Sort items">
+              <option value="scorecard">矩陣分高→低</option>
+              <option value="newest">最新掃描時間</option>
+              <option value="radar">雷達原始分</option>
+            </select>
+          </div>
+          <div class="list-meta-row">
+            <span id="matching-count-lbl" class="mono">載入項目中…</span>
+          </div>
+        </div>
+        <div id="items-list" class="items-list"></div>
+      </aside>
+
+      <article class="detail-pane" id="detail-pane">
+        <div class="empty-detail">正在載入 6 維度商機深度報告…</div>
+      </article>
+    </section>
+
+    <!-- VIEW 2: OPPORTUNITY SCORECARD MATRIX PK -->
+    <section id="view-scorecard" class="panel-section hidden">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">BEHAVIORAL ECONOMICS &middot; ANTI-CONFIRMATION BIAS</span>
+          <h1>《商機篩選矩陣》多項目橫向 PK 台</h1>
+          <p class="muted">強制將 3–5 個候選商機按同一套 5 維權重打分比較，量化「做 A 就放棄 B」嘅機會成本。</p>
+        </div>
+        <div class="action-cluster">
+          <button type="button" id="save-weights-btn" class="btn btn-primary">儲存權重並重算排名</button>
+        </div>
+      </div>
+
+      <div class="weights-editor" id="weights-editor"></div>
+      <div id="scorecard-banner" class="callout-banner"></div>
+      <div class="table-wrap" id="scorecard-table-wrap"></div>
+    </section>
+
+    <!-- VIEW 3: MUNGER -50% CASHFLOW STRESS LAB -->
+    <section id="view-stress" class="panel-section hidden">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">CHARLIE MUNGER INVERSION &middot; PRE-MORTEM &amp; -50% STRESS</span>
+          <h1>《商業可行性評估》雙鐵律與 `-50%` 壓力測試總覽</h1>
+          <p class="muted">核對「LTV &gt; CAC (≥3:1)」及「頭 6 個月營業額腰斬一半下，現金流壽命 &gt; 回本期」（安全備用金 HK$150,000 動用 HK$0）。</p>
+        </div>
+      </div>
+      <div id="stress-lab-container" class="stress-grid"></div>
+    </section>
+
+    <!-- VIEW 4: 49 SOURCES & FINANCIAL GUARDRAILS -->
+    <section id="view-sources" class="panel-section hidden">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">24/7 MULTI-PLATFORM TELEMETRY &amp; FINANCIAL GUARDRAILS</span>
+          <h1>49 個實時數據源與公司財務護欄</h1>
+          <p class="muted">支援線上實時同步與 PWA 離線飛行模式查閱，CEO 審批筆記自動保存。</p>
+        </div>
+      </div>
+      <div id="sources-grid-container" class="sources-layout"></div>
+    </section>
+
+    <!-- VIEW 5: MOBILE HOME-SCREEN INSTALL CENTER (IOS + ANDROID + QR) -->
+    <section id="view-install" class="panel-section hidden">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">PWA MOBILE HOME-SCREEN DEPLOYMENT</span>
+          <h1>📲 將「AI 商機雷達」放到 iPhone / Android 手機桌面</h1>
+          <p class="muted">獨立全螢幕啟動（無瀏覽器網址列）、專屬深海雷達桌面圖示，搭飛機無網絡一樣可以翻查全部 300 條 6 維度深度報告。</p>
+        </div>
+        <div id="pwa-status-pill" class="badge badge-neutral">檢測運行模式中…</div>
+      </div>
+
+      <div class="install-grid">
+        <div class="analysis-card">
+          <h3>📱 手機掃 QR Code 直接開啟公開 HTTPS 版</h3>
+          <p class="muted">用手機相機掃描下方二維碼，即可喺手機打開公開 HTTPS 網址安裝落桌面（支援離線快取）：</p>
+          <div class="qr-card">
+            <img src="./icons/install-qr.png" alt="AI 商機雷達手機安裝 QR Code" class="qr-img">
+            <div class="qr-meta">
+              <div class="kv-label">公開 HTTPS 網址</div>
+              <div class="mono qr-url" id="public-pwa-url">https://frebericwong.github.io/opc-ai-radar-pwa/</div>
+              <div class="action-cluster" style="margin-top:8px;">
+                <button type="button" id="copy-pwa-url-btn" class="btn btn-outline btn-sm">複製網址</button>
+                <button type="button" id="android-native-install-btn" class="btn btn-go btn-sm">Android 一鍵安裝落桌面</button>
+              </div>
+              <p class="muted" id="android-install-hint" style="font-size:0.78rem;margin-top:6px;"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="analysis-card">
+          <h3>🍎 iPhone / iPad Safari「3 步放上桌面」</h3>
+          <ol class="install-steps">
+            <li><strong>第 1 步（用 Safari 打開）</strong>：掃左邊 QR Code 或用 <strong>Safari</strong> 開啟 <span class="mono">https://frebericwong.github.io/opc-ai-radar-pwa/</span>（切勿停喺 WhatsApp/微信內置瀏覽器）。</li>
+            <li><strong>第 2 步（撳分享按鈕）</strong>：點擊畫面最下方中間嘅 <strong>「分享 (↑)」</strong> 圖示，向下掃搵出 <strong>「加至主畫面 (Add to Home Screen ＋)」</strong>。</li>
+            <li><strong>第 3 步（確認新增）</strong>：見到我哋專屬嘅深海雷達圖示同名稱「<strong>AI 商機雷達</strong>」，按右上角 <strong>「新增」</strong>——即刻變身原生桌面 App！</li>
+          </ol>
+
+          <h3 style="margin-top:16px;">🤖 Android Chrome 一鍵安裝</h3>
+          <ol class="install-steps">
+            <li>用 Google Chrome 開啟上方 HTTPS 網址，上方或頁面內會出現 <strong>「📲 安裝應用程式」</strong> 提示；直接點「安裝」即可放落手機桌面，或點右上角 <strong>⋮ 選單 &rarr; 「加至主畫面 / 安裝應用程式」</strong>。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE FIXED BOTTOM TAB BAR (THUMB-FRIENDLY) -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="m-tab active" data-view="explorer">
+      <span class="m-ico">📡</span><span>商機庫</span>
+    </button>
+    <button type="button" class="m-tab" data-view="scorecard">
+      <span class="m-ico">⚖️</span><span>篩選PK</span>
+    </button>
+    <button type="button" class="m-tab" data-view="stress">
+      <span class="m-ico">💀</span><span>壓力測試</span>
+    </button>
+    <button type="button" class="m-tab" data-view="sources">
+      <span class="m-ico">🔌</span><span>數據源</span>
+    </button>
+    <button type="button" class="m-tab" data-view="install">
+      <span class="m-ico">📲</span><span>放上桌面</span>
+    </button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
